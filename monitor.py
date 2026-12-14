@@ -49,6 +49,8 @@ MEDIUM = ["beca", "rita cetina", "benito juarez", "mujeres bienestar",
           "discapacidad", "convocatoria", "registro", "resultados",
           "reglas de operacion", "jovenes construyendo", "guardia nacional"]
 
+GENERIC_LINK_TEXT = {"continuar leyendo", "leer mas", "ver mas", "mas informacion", "ver nota"}
+
 STATE_FILE = os.environ.get("MONITOR_STATE", "seen.json")
 FAIL_ALERT_AFTER = 3          # consecutive failures before a "source down" alert
 TIMEOUT = 20
@@ -116,6 +118,9 @@ def priority(title: str):
 
 def extract_items(html: str, base_url: str, include: str):
     """Return [(title, absolute_url)] for links matching `include`, de-duplicated."""
+    # gob.mx builds its list with JavaScript strings: unescape \" \/ \n first
+    html = html.replace('\\"', '"').replace("\\/", "/").replace("\\n", "\n")
+    html = re.sub(r"</?script[^>]*>", " ", html, flags=re.I)  # parse markup built in JS too
     soup = BeautifulSoup(html, "html.parser")
     pat = re.compile(include)
     out, seen = [], set()
@@ -129,7 +134,15 @@ def extract_items(html: str, base_url: str, include: str):
         for bad, good in LINK_HOST_FIX.items():
             url = url.replace(bad, good)
         title = " ".join(a.get_text(" ", strip=True).split())
-        if not title or url in seen:
+        if len(title) < 25 or norm(title) in GENERIC_LINK_TEXT:
+            # "Continuar leyendo"-style link: take the headline of its card
+            card = a.find_parent(["article", "li"]) or a.parent
+            h = card.find(["h2", "h3", "h4"]) if card else None
+            title = " ".join(h.get_text(" ", strip=True).split()) if h else ""
+        if not title or len(title) > 300:
+            # last resort: the URL slug is the headline on gob.mx
+            title = url.rstrip("/").rsplit("/", 1)[-1].split("?")[0].replace("-", " ").capitalize()
+        if url in seen:
             continue
         seen.add(url)
         out.append((title, url))
@@ -193,7 +206,7 @@ def check_source(src, state, dry_run):
 
     if not first_run:
         for title, url in new:
-            level, hits = priority(title)
+            level, hits = priority(title + " " + url.rsplit("/", 1)[-1].replace("-", " "))
             if level is None:
                 continue  # new but irrelevant: stored, not alerted
             now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
