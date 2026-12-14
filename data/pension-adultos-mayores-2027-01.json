@@ -1,0 +1,38 @@
+{
+  "program_id": "pension-adultos-mayores",
+  "program_name": "Pensión para el Bienestar de las Personas Adultas Mayores",
+  "period": "Bimestre enero–febrero 2027",
+  "status": "por_confirmar",
+  "amount": {
+    "value": null,
+    "currency": "MXN",
+    "per": "bimestre",
+    "status": "por_confirmar",
+    "note": "Monto 2027 pendiente de anuncio oficial"
+  },
+  "source": {
+    "name": "Secretaría de Bienestar",
+    "url": null,
+    "announced_at": null,
+    "announced_where": null
+  },
+  "verified_at": null,
+  "verified_by": "[nombre del editor]",
+  "schedule": [
+    {"date": null, "letters": ["A"]},
+    {"date": null, "letters": ["B"]},
+    {"date": null, "letters": ["C"]},
+    {"date": null, "letters": ["D", "E", "F"]},
+    {"date": null, "letters": ["G"]},
+    {"date": null, "letters": ["H", "I", "J", "K"]},
+    {"date": null, "letters": ["L"]},
+    {"date": null, "letters": ["M"]},
+    {"date": null, "letters": ["N", "Ñ", "O"]},
+    {"date": null, "letters": ["P", "Q"]},
+    {"date": null, "letters": ["R"]},
+    {"date": null, "letters": ["S"]},
+    {"date": null, "letters": ["T", "U", "V"]},
+    {"date": null, "letters": ["W", "X", "Y", "Z"]}
+  ],
+  "_note": "Letter groups are a TEMPLATE only. Replace with the official grouping when announced; build.py checks every letter appears exactly once."
+}
